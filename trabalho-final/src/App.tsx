@@ -13,7 +13,8 @@ const App: React.FC = () => {
       return {
         name: `${node.value}`,
         color: node.color,
-        children: [traverse(node.left), traverse(node.right)].filter(Boolean),
+        // Mantém o lugar do filho ausente: a posição diz se é esquerda ou direita.
+        children: [traverse(node.left), traverse(node.right)],
       };
     };
     setNodes(tree.root ? [traverse(tree.root)] : []);
@@ -36,7 +37,7 @@ const App: React.FC = () => {
   };
 
   const handleClearInput = () => setValue("");
-  //aksbfjadsbfjlb
+
   return (
     <div className="app-container">
       <h1>Árvore Rubro Negra</h1>
@@ -69,17 +70,19 @@ const Tree: React.FC<{ nodes: any[] }> = ({ nodes }) => {
     return (
       <g key={node.name}>
         {/* Linhas conectando nós */}
-        {node.children?.map((child: any, index: number) => (
-          <line
-            key={`line-${node.name}-${child.name}`}
-            x1={x}
-            y1={y}
-            x2={x + (index === 0 ? -dx : dx)}
-            y2={nextY}
-            stroke="#34495e"
-            strokeWidth="2"
-          />
-        ))}
+        {node.children.map((child: any, index: number) =>
+          child && (
+            <line
+              key={`line-${node.name}-${child.name}`}
+              x1={x}
+              y1={y}
+              x2={x + (index === 0 ? -dx : dx)}
+              y2={nextY}
+              stroke="#34495e"
+              strokeWidth="2"
+            />
+          )
+        )}
 
         {/* Nó */}
         <circle
@@ -102,8 +105,8 @@ const Tree: React.FC<{ nodes: any[] }> = ({ nodes }) => {
         </text>
 
         {/* Renderização recursiva dos filhos */}
-        {node.children?.map((child: any, index: number) =>
-          renderNode(
+        {node.children.map((child: any, index: number) =>
+          child && renderNode(
             child,
             x + (index === 0 ? -dx : dx),
             nextY,
